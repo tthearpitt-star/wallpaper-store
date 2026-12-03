@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Studio · Wallpaper Store</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Crect width='20' height='32' rx='5' fill='%23ff4f33'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><span class="mark" aria-hidden="true"></span><span id="logoName">Studio</span></a>
+  <nav class="nav"><a href="./" target="_blank" rel="noopener">View store</a><button type="button" class="btn sm" id="signOut" hidden>Sign out</button></nav>
+</header>
+
+<main class="band"><div class="wrap">
+  <section id="connect" class="connect">
+    <div class="sh"><h2>Studio sign-in</h2></div>
+    <p class="hint" style="margin-bottom:18px">Only someone with your GitHub access key can change this store. Your key stays on this device.</p>
+    <form id="cForm" class="panel form" autocomplete="off">
+      <div class="row2">
+        <label class="f">GitHub username<input name="owner" required autocapitalize="none" spellcheck="false"></label>
+        <label class="f">Repository<input name="repo" required autocapitalize="none" spellcheck="false"></label>
+      </div>
+      <label class="f">Branch<input name="branch" required autocapitalize="none" spellcheck="false"></label>
+      <label class="f">GitHub access key <span class="hint">starts with github_pat_</span><input name="token" type="password" required autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Secret phrase <span class="hint">at least 8 characters</span><input name="pass" type="password" required minlength="8"></label>
+      <p class="hint">The secret phrase locks your paid files. The first time you sign in, the phrase you type becomes the store's phrase. Write it down: if you lose it, paid items have to be uploaded again.</p>
+      <label class="chk"><input type="checkbox" name="remember" checked> Remember me on this device</label>
+      <button class="btn hot" type="submit">Sign in</button>
+      <p class="warn" id="cMsg" role="status"></p>
+    </form>
+    <details class="panel" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">How to get a GitHub access key</summary>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>Name it "Wallpaper store" and pick an expiry, for example 1 year.</li>
+        <li>Under Repository access choose <b>Only select repositories</b> and pick your store's repository.</li>
+        <li>Under Permissions, Repository permissions, set <b>Contents</b> to <b>Read and write</b>.</li>
+        <li>Tap Generate, copy the key and paste it above. GitHub only shows it once.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="studio" hidden>
+    <div class="sh"><h2>Studio</h2><span class="count" id="repoName"></span></div>
+    <p class="status" id="status" role="status">Connected.</p>
+    <ul class="check" id="check" style="margin-top:14px"></ul>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="up" aria-selected="true">Upload</button>
+      <button type="button" role="tab" data-tab="pay" aria-selected="false">Payments <span id="saleCount"></span></button>
+      <button type="button" role="tab" data-tab="lib" aria-selected="false">Library</button>
+      <button type="button" role="tab" data-tab="set" aria-selected="false">Settings</button>
+    </div>
+
+    <section data-pane="up"><div class="cols">
+      <form class="panel form" id="wForm">
+        <h3>Add wallpapers</h3>
+        <p class="hint">JPG, PNG or WebP up to 24 MB each. Pick several at once to upload a batch with the same category and price.</p>
+        <label class="f">Images<input type="file" name="pic" accept="image/jpeg,image/png,image/webp" multiple required></label>
+        <label class="f">Title <span class="hint">for a single image; batches use the file names</span><input name="ttl" maxlength="80"></label>
+        <label class="f">Category<select name="cat" class="catSel"></select></label>
+        <div class="row2">
+          <label class="f">Price in ₹ <span class="hint">0 or empty = free</span><input name="inr" inputmode="decimal" placeholder="0"></label>
+          <label class="f">PayPal price in $ <span class="hint">optional</span><input name="usd" inputmode="decimal" placeholder="none"></label>
+        </div>
+        <label class="f">Description<textarea name="desc" rows="2" maxlength="400"></textarea></label>
+        <label class="chk"><input type="checkbox" name="mark" checked> Watermark the previews of paid wallpapers</label>
+        <button class="btn hot" type="submit">Upload wallpapers</button>
+        <ul class="log" id="wLog" aria-live="polite"></ul>
+      </form>
+      <form class="panel form" id="tForm">
+        <h3>Add a tutorial</h3>
+        <p class="hint">Upload a video up to 24 MB, or paste a link (YouTube unlisted, Google Drive) for longer ones. Paid links are locked too.</p>
+        <label class="f">Title<input name="ttl" maxlength="100" required></label>
+        <label class="f">Video file<input type="file" name="vid" accept="video/mp4,video/webm,video/quicktime"></label>
+        <label class="f">…or video link<input name="link" type="url" placeholder="https://"></label>
+        <label class="f">Thumbnail <span class="hint">optional; taken from the video if empty</span><input type="file" name="th" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="row2">
+          <label class="f">Category<select name="cat" class="catSel"></select></label>
+          <label class="f">Length<input name="dur" placeholder="12:30" maxlength="12"></label>
+        </div>
+        <div class="row2">
+          <label class="f">Price in ₹<input name="inr" inputmode="decimal" placeholder="0"></label>
+          <label class="f">PayPal price in $<input name="usd" inputmode="decimal" placeholder="none"></label>
+        </div>
+        <label class="f">What they'll learn<textarea name="desc" rows="2" maxlength="600"></textarea></label>
+        <button class="btn hot" type="submit">Add tutorial</button>
+        <p class="hint" id="tLog" role="status"></p>
+      </form>
+    </div></section>
+
+    <section data-pane="pay" hidden><div class="cols">
+      <form class="panel form" id="pForm">
+        <h3>Confirm a payment</h3>
+        <p class="hint">First check the money reached your UPI or PayPal app. Then paste the buyer's message here and the fields fill in by themselves.</p>
+        <label class="f">Buyer's message<textarea name="msg" rows="5" placeholder="Hi! I bought…"></textarea></label>
+        <label class="f">Unlock code<input name="code" autocomplete="off" placeholder="XXXX-XXXX-XXXX" required></label>
+        <label class="f">Item<select name="itm" id="pItem" required></select></label>
+        <div class="row2">
+          <label class="f">Paid by<select name="method"><option>UPI</option><option>PayPal</option></select></label>
+          <label class="f">Amount<input name="amt" inputmode="decimal"></label>
+        </div>
+        <label class="f">UTR / transaction ID<input name="utr" autocomplete="off"></label>
+        <p class="warn" id="utrWarn" hidden></p>
+        <label class="f">Buyer<input name="who" maxlength="60"></label>
+        <button class="btn hot" type="submit">Approve and unlock</button>
+      </form>
+      <div class="panel"><h3>Sales</h3><div class="totals" id="totals"></div><ul class="sales" id="sales"></ul></div>
+    </div></section>
+
+    <section data-pane="lib" hidden>
+      <p class="hint">Change anything and press Save. To switch an item between free and paid, delete it and upload it again. Deleting also removes the file for people who bought it.</p>
+      <ul class="lib" id="lib"></ul>
+    </section>
+
+    <section data-pane="set" hidden>
+      <form class="panel form" id="setForm" style="max-width:720px">
+        <h3>Store settings</h3>
+        <label class="f">Store name<input name="name" maxlength="60"></label>
+        <label class="f">Tagline<textarea name="tagline" rows="2" maxlength="200"></textarea></label>
+        <div class="row2">
+          <label class="f">UPI ID<input name="upi" placeholder="yourname@okaxis" autocomplete="off" autocapitalize="none"></label>
+          <label class="f">Name on your UPI account<input name="payee" maxlength="60"></label>
+        </div>
+        <label class="f">Your UPI QR code image <span class="hint">from GPay, PhonePe, Paytm or your bank app</span><input type="file" name="qrf" accept="image/jpeg,image/png,image/webp"></label>
+        <div id="qrNow" class="hint"></div>
+        <label class="f">QR shown at checkout<select name="qrMode"><option value="own">My QR code image</option><option value="auto">Auto QR with the price filled in</option></select></label>
+        <label class="f">PayPal.me username <span class="hint">for buyers outside India</span><input name="paypal" placeholder="yourname" autocapitalize="none"></label>
+        <div class="row2">
+          <label class="f">WhatsApp number with country code<input name="wa" inputmode="tel" placeholder="91 98765 43210"></label>
+          <label class="f">Instagram username<input name="ig" placeholder="yourhandle" autocapitalize="none"></label>
+        </div>
+        <label class="f">Email<input name="email" type="email"></label>
+        <label class="f">Categories <span class="hint">comma separated</span><input name="cats"></label>
+        <label class="f">You usually confirm payments within<input name="hours" placeholder="a few hours" maxlength="40"></label>
+        <button class="btn hot" type="submit">Save settings</button>
+      </form>
+    </section>
+  </section>
+</div></main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="common.js"></script>
+<script>
+{
+const KEY="ws-admin-v1";
+/* change these defaults if you move the store to another repository */
+let C={owner:"tthearpitt-star",repo:"wallpaper-store",branch:"main",token:"",pass:""};
+try{Object.assign(C,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+let cat=null,S={...DEF},items=[],master=null,sales=[],busy=false,libStale=false;
+
+/* ---------- GitHub ---------- */
+async function gh(path,{method="GET",body,raw}={}){
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(C.owner)}/${encodeURIComponent(C.repo)}${path}`,{method,cache:"no-store",
+    headers:{Authorization:`Bearer ${C.token}`,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+  if(raw&&r.status===404)return null;
+  if(!r.ok){let m="";try{m=(await r.json()).message}catch{}const e=new Error(m||`GitHub answered ${r.status}`);e.status=r.status;throw e}
+  return raw?r.text():r.json()}
+const readFile=p=>gh(`/contents/${p}?ref=${encodeURIComponent(C.branch)}`,{raw:true});
+async function blobSha(u8){return (await gh("/git/blobs",{method:"POST",body:{content:b64(u8),encoding:"base64"}})).sha}
+/* one commit for a whole batch, so the site rebuilds once */
+async function commit(changes,message){const tree=[];
+  for(const c of changes)tree.push(c.del?{path:c.path,mode:"100644",type:"blob",sha:null}:{path:c.path,mode:"100644",type:"blob",sha:c.sha||await blobSha(c.bytes||te.encode(c.text))});
+  for(let a=0;a<3;a++){const head=(await gh(`/git/ref/heads/${encodeURIComponent(C.branch)}`)).object.sha,base=(await gh(`/git/commits/${head}`)).tree.sha;
+    const t=await gh("/git/trees",{method:"POST",body:{base_tree:base,tree}}),cm=await gh("/git/commits",{method:"POST",body:{message,tree:t.sha,parents:[head]}});
+    try{await gh(`/git/refs/heads/${encodeURIComponent(C.branch)}`,{method:"PATCH",body:{sha:cm.sha}});return}catch(e){if(e.status!==422||a===2)throw e}}}
+function status(m,bad){const s=$("#status");s.textContent=m;s.style.color=bad?"var(--hot)":""}
+function setBusy(b){busy=b;$$("#studio [type=submit],#studio [data-save],#studio [data-del],#studio [data-revoke]").forEach(x=>{x.disabled=b})}
+async function save(next,changes,msg){setBusy(true);status(msg+"…");
+  try{await commit([...changes,...(next?[{path:"data/catalog.json",text:JSON.stringify(next)}]:[])],msg);if(next){cat=next;sync()}status("Saved. Your site updates in about a minute.");return true}
+  catch(e){status("Couldn't save: "+e.message,true);return false}finally{setBusy(false)}}
+function sync(){S=cleanSettings(cat.settings);items=cleanItems(cat.items);renderStudio()}
+
+/* ---------- sign in ---------- */
+function fillConnect(){const E=$("#cForm").elements;for(const k of ["owner","repo","branch","token","pass"])E[k].value=C[k]||""}
+async function connect(f){const E=f.elements,m=$("#cMsg");for(const k of ["owner","repo","branch","token","pass"])C[k]=E[k].value.trim();
+  if(C.pass.length<8){m.textContent="The secret phrase needs at least 8 characters.";return}
+  const btn=f.querySelector("[type=submit]");btn.disabled=true;m.textContent="Checking GitHub…";
+  try{const repo=await gh("");if(!repo.permissions?.push)throw new Error("This key can read the repository but can't change it. Give it Contents: Read and write.");
+    const txt=await readFile("data/catalog.json");cat=txt?JSON.parse(txt):{v:1,settings:{},items:[],vault:null};
+    cat.items=Array.isArray(cat.items)?cat.items:[];cat.settings=cat.settings||{};
+    m.textContent="Unlocking…";
+    if(cat.vault?.salt){master=await passKey(C.pass,ub64(cat.vault.salt),250000);let ok=false;try{ok=td.decode(await unseal(master,cat.vault.check))==="ok"}catch{}
+      if(!ok)throw new Error("That secret phrase doesn't match the one this store was set up with.")}
+    else{const salt=crypto.getRandomValues(new Uint8Array(16));master=await passKey(C.pass,salt,250000);cat.vault={salt:b64(salt),check:await seal(master,te.encode("ok")),keys:{}}}
+    cat.vault.keys=cat.vault.keys||{};
+    sales=[];const st=await readFile("data/sales.json");if(st){try{sales=JSON.parse(td.decode(await unseal(master,JSON.parse(st))))}catch{}}
+    try{localStorage.setItem(KEY,JSON.stringify(E.remember.checked?C:{owner:C.owner,repo:C.repo,branch:C.branch}))}catch{}
+    m.textContent="";$("#connect").hidden=true;$("#studio").hidden=false;$("#signOut").hidden=false;$("#repoName").textContent=`${C.owner}/${C.repo}`;
+    status(txt?"Connected. Changes go live about a minute after you save.":"Connected. This is a new store: start with Settings.");sync();if(!txt)setTab("set")}
+  catch(e){m.textContent=e.status===401?"GitHub didn't accept that access key. Check it or make a new one.":e.status===404?"Repository not found, or the key doesn't have access to it.":(e.message||"Couldn't connect.")}
+  finally{btn.disabled=false}}
+function signOut(){try{localStorage.removeItem(KEY)}catch{}C.token="";C.pass="";master=null;location.reload()}
+
+/* ---------- studio render ---------- */
+function cats(){return [...new Set([...S.cats,...items.map(i=>i.cat).filter(c=>typeof c==="string"&&c)])]}
+function renderStudio(){$("#logoName").textContent=S.name+" · Studio";renderCheck();renderSelects();renderLib();renderSales();fillSettings()}
+function renderCheck(){const s=[[!!(S.upi||S.qr),"Add your UPI ID and QR code","set"],[!!(S.wa||S.ig||S.email),"Add WhatsApp or Instagram so buyers can send payment proof","set"],[S.name!==DEF.name,"Put your own name on the store","set"],[items.length>0,"Upload your first wallpaper or tutorial","up"]];
+  $("#check").innerHTML=s.map(([ok,t,tab])=>`<li class="${ok?"done":""}">${ok?esc(t):`<button type="button" class="lnk" data-tab="${tab}">${esc(t)}</button>`}</li>`).join("");$("#check").hidden=s.every(x=>x[0])}
+function renderSelects(){const c=cats(),key=c.join("|");$$(".catSel").forEach(s=>{if(s.dataset.k===key)return;const v=s.value;s.innerHTML=c.map(x=>`<option>${esc(x)}</option>`).join("");s.dataset.k=key;if(c.includes(v))s.value=v});
+  const s=$("#pItem"),v=s.value,paid=items.filter(i=>num(i.inr));s.innerHTML=`<option value="">Choose what they bought</option>`+paid.map(i=>`<option value="${esc(i.id)}">${esc(i.title)}, ${esc(inr(num(i.inr)))}</option>`).join("");if(paid.some(i=>i.id===v))s.value=v}
+const catOpts=cur=>cats().map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join("");
+function renderLib(){const L=$("#lib");if(L.contains(document.activeElement)){libStale=true;return}
+  L.innerHTML=items.length?items.map(i=>{const t=okPath(i.kind==="wall"?i.prev:i.thumb);return `<li class="lrow" data-id="${esc(i.id)}"><span class="lth">${t?`<img src="${t}" alt="" onerror="this.remove()">`:""}</span>
+  <input name="ttl" aria-label="Title" value="${esc(i.title)}"><select name="cat" aria-label="Category">${catOpts(i.cat)}</select>
+  <label class="mini">₹<input name="inr" inputmode="decimal" aria-label="Price in rupees" value="${num(i.inr)||""}" placeholder="Free"></label>
+  <label class="mini">$<input name="usd" inputmode="decimal" aria-label="PayPal price in dollars" value="${num(i.usd)||""}" placeholder="none"></label>
+  <label class="chk"><input type="checkbox" name="feat"${i.feat?" checked":""}> Featured</label>
+  <button type="button" class="btn sm ink" data-save="${esc(i.id)}">Save</button><button type="button" class="btn sm" data-del="${esc(i.id)}">Delete</button></li>`}).join("")
+  :`<li class="empty">Nothing uploaded yet.</li>`}
+function renderSales(){$("#saleCount").textContent=sales.length?`(${sales.length})`:"";
+  const tI=sales.filter(s=>s.method!=="PayPal").reduce((a,s)=>a+num(s.amt),0),tU=sales.filter(s=>s.method==="PayPal").reduce((a,s)=>a+num(s.amt),0);
+  $("#totals").innerHTML=`<div><b>${esc(inr(tI))}</b><span>by UPI</span></div><div><b>${esc(usd(tU))}</b><span>by PayPal</span></div><div><b>${sales.length}</b><span>sales</span></div>`;
+  $("#sales").innerHTML=sales.length?sales.map(s=>`<li><div><b>${esc(s.title)}</b><span class="hint">${esc(s.who||"Buyer")} · ${esc(s.method==="PayPal"?usd(num(s.amt)):inr(num(s.amt)))} by ${esc(s.method)} · ${esc(new Date(+s.at||0).toLocaleDateString())}</span><span class="hint">UTR ${esc(s.utr||"none")} · code ${esc(s.code||"")}</span></div><button type="button" class="btn sm" data-revoke="${esc(s.hid)}">Revoke</button></li>`).join("")
+  :`<li class="empty">Approved payments show up here.</li>`}
+function fillSettings(){const f=$("#setForm");if(f.dataset.dirty)return;const E=f.elements;for(const k of ["name","tagline","upi","payee","paypal","wa","ig","email","hours","qrMode"])E[k].value=S[k]||"";E.cats.value=S.cats.join(", ");
+  $("#qrNow").innerHTML=S.qr?`Current QR: <img src="${S.qr}" alt="" style="width:72px;height:72px;vertical-align:middle;border-radius:8px;background:#fff" onerror="this.replaceWith('uploaded (shows once the site updates)')">`:"No QR image yet."}
+function setTab(k){$$(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===k)));$$("[data-pane]").forEach(p=>{p.hidden=p.dataset.pane!==k})}
+
+/* ---------- images & video ---------- */
+function loadImg(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>res({img,url,w:img.naturalWidth,h:img.naturalHeight});img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("can't read this image. Use JPG, PNG or WebP"))};img.src=url})}
+function makePreview(img,w,h,mark,max=1080){const s=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+  if(mark){const fs=Math.round(Math.max(c.width,c.height)/22),t=S.name+"  ·  PREVIEW",R=Math.hypot(c.width,c.height);x.save();x.font=`800 ${fs}px Syne, sans-serif`;x.fillStyle="rgba(255,255,255,.3)";x.strokeStyle="rgba(0,0,0,.2)";x.lineWidth=Math.max(1,fs/16);
+    x.translate(c.width/2,c.height/2);x.rotate(-Math.PI/6);const tw=x.measureText(t).width+fs*2;let row=0;
+    for(let y=-R;y<R;y+=fs*3.2,row++)for(let xx=-R+(row%2?tw/2:0);xx<R;xx+=tw){x.strokeText(t,xx,y);x.fillText(t,xx,y)}x.restore()}
+  return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error("couldn't make a preview")),"image/jpeg",.85))}
+const bytesOf=async b=>new Uint8Array(await b.arrayBuffer());
+const fmtDur=s=>{if(!Number.isFinite(s))return "";const t=Math.round(s);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+function videoInfo(file){return new Promise((res,rej)=>{const v=document.createElement("video"),url=URL.createObjectURL(file);
+  const end=(fn,x)=>{clearTimeout(tm);URL.revokeObjectURL(url);fn(x)},tm=setTimeout(()=>end(rej,new Error("timeout")),15000);
+  v.muted=true;v.playsInline=true;v.preload="auto";v.onloadedmetadata=()=>{v.currentTime=Math.min(1.5,(v.duration||3)/3)};
+  v.onseeked=()=>{try{const s=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>end(res,{thumb:b,dur:fmtDur(v.duration)}),"image/jpeg",.85)}catch(e){end(rej,e)}};
+  v.onerror=()=>end(rej,new Error("can't read video"));v.src=url})}
+const newId=()=>rnd(9).toLowerCase();
+const tcase=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+
+/* ---------- uploads ---------- */
+async function upWalls(f){const E=f.elements,files=[...E.pic.files];if(!files.length){toast("Choose at least one image.");return}
+  const p=num(E.inr.value),pu=num(E.usd.value),cat_=E.cat.value,desc=E.desc.value.trim().slice(0,400),mark=E.mark.checked,log=$("#wLog"),next=structuredClone(cat),changes=[];let n=0;setBusy(true);status("Preparing your wallpapers…");
+  for(const file of files){const li=document.createElement("li");log.prepend(li);
+    const nm=((files.length===1&&E.ttl.value.trim())||tcase(file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim())||"Wallpaper").slice(0,80);li.textContent=`${nm}: reading…`;
+    try{if(file.size>MAX_FILE)throw new Error("over 24 MB. Export it as JPG or WebP");
+      const {img,url,w,h}=await loadImg(file),prev=await makePreview(img,w,h,mark&&p>0);URL.revokeObjectURL(url);
+      const id=newId(),ext=extOf(file.name,"jpg"),bytes=await bytesOf(file);li.textContent=`${nm}: uploading ${(file.size/1048576).toFixed(1)} MB…`;
+      const it={id,kind:"wall",title:nm,cat:cat_,desc,w,h,prev:`media/p/${id}.jpg`,inr:p,usd:pu,feat:false,at:Date.now(),ext};
+      changes.push({path:it.prev,sha:await blobSha(await bytesOf(prev))});
+      if(p>0){const K=crypto.getRandomValues(new Uint8Array(32));it.enc=`media/e/${id}.bin`;changes.push({path:it.enc,sha:await blobSha(await encFile(K,bytes))});next.vault.keys[id]=await seal(master,K)}
+      else{it.file=`media/f/${id}.${ext}`;changes.push({path:it.file,sha:await blobSha(bytes)})}
+      next.items.push(it);n++;li.textContent=`${nm}: ready, ${w} × ${h} ${resLabel(w,h)}`;li.className="ok"}
+    catch(err){li.textContent=`${nm}: ${err?.message||"failed"}`;li.className="bad"}}
+  setBusy(false);
+  if(n&&await save(next,changes,`Add ${n} wallpaper${n>1?"s":""}`)){E.pic.value="";E.ttl.value="";log.prepend(Object.assign(document.createElement("li"),{className:"ok",textContent:`Published ${n} wallpaper${n>1?"s":""}. Live in about a minute.`}))}
+  else if(!n)status("Nothing was uploaded.",true)}
+async function upTut(f){const E=f.elements,title=E.ttl.value.trim().slice(0,100),file=E.vid.files[0],link=okLink(E.link.value.trim()),st=$("#tLog");
+  if(!title){toast("Add a title.");return}if(!file&&!link){toast("Choose a video file or paste an https:// link.");return}
+  if(file&&file.size>MAX_FILE){toast("Videos over 24 MB can't go on the site. Put it on YouTube (unlisted) or Google Drive and paste the link.");return}
+  const p=num(E.inr.value),next=structuredClone(cat),changes=[],id=newId();setBusy(true);
+  try{let tb=E.th.files[0]||null,dur=E.dur.value.trim();
+    if(tb){const {img,url,w,h}=await loadImg(tb);tb=await makePreview(img,w,h,false,1280);URL.revokeObjectURL(url)}
+    if(file){st.textContent="Reading the video…";const vi=await videoInfo(file).catch(()=>null);if(vi){if(!tb)tb=vi.thumb;if(!dur)dur=vi.dur}}
+    st.textContent="Uploading…";
+    const it={id,kind:"video",title,desc:E.desc.value.trim().slice(0,600),cat:E.cat.value,dur:dur.slice(0,12),inr:p,usd:num(E.usd.value),feat:false,at:Date.now()};
+    if(tb){it.thumb=`media/t/${id}.jpg`;changes.push({path:it.thumb,sha:await blobSha(await bytesOf(tb))})}
+    if(p>0){const K=crypto.getRandomValues(new Uint8Array(32));next.vault.keys[id]=await seal(master,K);
+      if(file){it.ext=extOf(file.name,"mp4");it.enc=`media/e/${id}.bin`;changes.push({path:it.enc,sha:await blobSha(await encFile(K,await bytesOf(file)))})}
+      else it.elink=await seal(await rawKey(K),te.encode(link))}
+    else if(file){it.ext=extOf(file.name,"mp4");it.file=`media/f/${id}.${it.ext}`;changes.push({path:it.file,sha:await blobSha(await bytesOf(file))})}
+    else it.link=link;
+    next.items.push(it);setBusy(false);
+    if(await save(next,changes,`Add tutorial: ${title}`)){st.textContent=`“${title}” published. Live in about a minute.`;f.reset();renderSelects()}else st.textContent=""}
+  catch(err){setBusy(false);st.textContent="Upload failed: "+(err?.message||"try again")}}
+
+/* ---------- payments ---------- */
+function parseMsg(t){const g=re=>((t.match(re)||[])[1]||"").trim(),pm=t.match(/paid:\s*([₹$])\s*([\d,.]+)\s*by\s*(upi|paypal)/i);
+  return{code:normCode(g(/unlock code:\s*([A-Z0-9-]{12,20})/i)),id:g(/item id:\s*([a-z0-9]+)/i).toLowerCase(),utr:g(/(?:UTR|Txn)[^:\n]*:\s*([^\n]+)/i),who:g(/name:\s*([^\n]+)/i),amt:pm?num(pm[2]):0,method:pm?(pm[3].toLowerCase()==="paypal"?"PayPal":"UPI"):"",ref:g(/order\s+(WS-[A-Z0-9]{4})/i)}}
+function fillFromMsg(t){const E=$("#pForm").elements,p=parseMsg(t);if(p.code)E.code.value=fmtCode(p.code);if(p.id&&items.some(i=>i.id===p.id))E.itm.value=p.id;
+  if(p.utr)E.utr.value=p.utr;if(p.who&&p.who!=="-")E.who.value=p.who;if(p.amt)E.amt.value=p.amt;if(p.method)E.method.value=p.method}
+function utrCheck(){const u=$("#pForm").elements.utr.value.trim(),w=$("#utrWarn"),d=u&&sales.find(s=>s.utr===u);w.hidden=!d;if(d)w.textContent=`This UTR was already approved for “${d.title}”. Check before approving again.`}
+async function approve(f){const E=f.elements,code=normCode(E.code.value),it=items.find(i=>i.id===E.itm.value);
+  if(code.length!==12){toast("The unlock code has 12 letters and numbers.");return}if(!it){toast("Choose the item they bought.");return}
+  const box=cat.vault?.keys?.[it.id];if(!box){toast("This item has no locked file. Is it a free item?");return}
+  const hid=await hashId(code);if(sales.some(s=>s.hid===hid)){toast("This unlock code is already approved.");return}
+  setBusy(true);status("Unlocking…");
+  try{const K=await unseal(master,box),sealed=await seal(await codeKey(code),te.encode(JSON.stringify({k:b64(K),i:it.id,t:it.title})));
+    const method=E.method.value==="PayPal"?"PayPal":"UPI",ns=[{hid,item:it.id,title:it.title,method,amt:num(E.amt.value)||(method==="PayPal"?num(it.usd):num(it.inr)),utr:E.utr.value.trim().slice(0,40),who:E.who.value.trim().slice(0,60),code:fmtCode(code),at:Date.now()},...sales];
+    setBusy(false);
+    if(await save(null,[{path:`data/u/${hid}.json`,text:JSON.stringify(sealed)},{path:"data/sales.json",text:JSON.stringify(await seal(master,te.encode(JSON.stringify(ns))))}],`Unlock ${parseMsg(E.msg.value).ref||it.title}`)){
+      sales=ns;renderSales();f.reset();$("#utrWarn").hidden=true;status("Approved. It unlocks on the buyer's phone in about a minute.")}}
+  catch(e){setBusy(false);status("Couldn't approve: "+e.message,true)}}
+async function revoke(hid,btn){if(btn.dataset.sure!=="1"){arm(btn,"Tap to revoke");return}
+  const ns=sales.filter(s=>s.hid!==hid);
+  if(await save(null,[{path:`data/u/${hid}.json`,del:true},{path:"data/sales.json",text:JSON.stringify(await seal(master,te.encode(JSON.stringify(ns))))}],"Revoke a purchase")){sales=ns;renderSales()}}
+
+/* ---------- library ---------- */
+async function saveRow(id,btn){const r=btn.closest(".lrow"),next=structuredClone(cat),it=next.items.find(x=>x.id===id);if(!r||!it)return;const g=n=>r.querySelector(`[name=${n}]`);
+  const p=num(g("inr").value);if(!!p!==!!num(it.inr)){toast("To switch between free and paid, delete it and upload it again.");return}
+  Object.assign(it,{title:g("ttl").value.trim().slice(0,100)||it.title,cat:g("cat").value,inr:p,usd:num(g("usd").value),feat:g("feat").checked});
+  await save(next,[],`Update ${it.title}`)}
+async function delItem(id,btn){if(btn.dataset.sure!=="1"){arm(btn,"Tap again");return}const next=structuredClone(cat),it=next.items.find(x=>x.id===id);if(!it)return;
+  const gone=[it.prev,it.thumb,it.file,it.enc].map(okPath).filter(Boolean).map(path=>({path,del:true}));
+  next.items=next.items.filter(x=>x.id!==id);if(next.vault?.keys)delete next.vault.keys[id];await save(next,gone,`Delete ${it.title}`)}
+
+/* ---------- settings ---------- */
+async function saveSettings(f){const E=f.elements,o={};for(const k of ["name","tagline","upi","payee","paypal","wa","ig","email","hours","qrMode"])o[k]=String(E[k].value).trim().slice(0,200);
+  o.upi=o.upi.replace(/\s/g,"");if(o.upi&&!/^[\w.-]{2,}@[\w.-]{2,}$/.test(o.upi)){toast("That UPI ID looks wrong. It should look like name@okaxis.");return}
+  o.paypal=o.paypal.replace(/^https?:\/\/(www\.)?paypal\.me\//i,"").replace(/\W/g,"");o.ig=o.ig.replace(/^@/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[^\w.]/g,"");o.wa=o.wa.replace(/\D/g,"");
+  o.cats=[...new Set(E.cats.value.split(",").map(s=>s.trim().slice(0,30)).filter(Boolean))].slice(0,30);o.qr=S.qr;
+  const next=structuredClone(cat),changes=[];
+  try{const q=E.qrf.files[0];if(q){const {img,url,w,h}=await loadImg(q),b=await makePreview(img,w,h,false,1000);URL.revokeObjectURL(url);
+      o.qr=`media/q/${newId()}.jpg`;changes.push({path:o.qr,bytes:await bytesOf(b)});if(S.qr)changes.push({path:S.qr,del:true})}}
+  catch(e){toast(e.message);return}
+  next.settings=o;delete f.dataset.dirty;if(await save(next,changes,"Update store settings"))E.qrf.value="";else f.dataset.dirty="1"}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-save],[data-del],[data-revoke]");if(!t||busy)return;const d=t.dataset;
+  if(d.tab)setTab(d.tab);else if(d.save)saveRow(d.save,t);else if(d.del)delItem(d.del,t);else if(d.revoke)revoke(d.revoke,t)});
+document.addEventListener("submit",e=>{const f=e.target,h={cForm:connect,wForm:upWalls,tForm:upTut,pForm:approve,setForm:saveSettings}[f.id];if(h){e.preventDefault();if(!busy||f.id==="cForm")h(f)}});
+document.addEventListener("input",e=>{const t=e.target;if(t.form?.id==="pForm"){if(t.name==="msg")fillFromMsg(t.value);if(t.name==="msg"||t.name==="utr")utrCheck()}else if(t.form?.id==="setForm")t.form.dataset.dirty="1"});
+document.addEventListener("focusout",()=>{if(libStale)setTimeout(()=>{if(!$("#lib").contains(document.activeElement)){libStale=false;renderLib()}},0)});
+$("#signOut").addEventListener("click",signOut);
+addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue=""}});
+fillConnect();
+if(C.token&&C.pass)connect($("#cForm"));
+}
+</script>
+</body>
+</html>

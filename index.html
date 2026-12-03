@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallpaper Store</title>
+<meta name="description" content="4K wallpapers for phone and desktop, plus editing tutorials. Pay by UPI or PayPal.">
+<meta property="og:title" content="4K wallpapers and tutorials">
+<meta property="og:description" content="Free and premium 4K wallpapers for phone and desktop. Pay by UPI or PayPal.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1b2bf0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.3' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4f33'/%3E%3Cstop offset='.45' stop-color='%23ff9a3d'/%3E%3Cstop offset='1' stop-color='%231b2bf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='20' height='32' rx='5' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="logo" href="#wallpapers"><span class="mark" aria-hidden="true"></span><span id="logoName">Wallpaper Studio</span></a>
+  <nav class="nav" aria-label="Main"><a href="#wallpapers">Wallpapers</a><a href="#tutorials">Tutorials</a><a href="#purchases">My purchases<span id="buyCount"></span></a></nav>
+</header>
+
+<main>
+  <section class="hero band">
+    <div class="wrap hwrap">
+      <div class="ht">
+        <h1 id="hName">Wallpaper Studio</h1>
+        <p id="hTag">Hand-made 4K wallpapers for your phone and desktop, plus the editing tutorials behind them.</p>
+      </div>
+      <div class="hpic">
+        <div class="mon"><div class="scr art" id="monScr"></div><span class="base"></span></div>
+        <div class="phone"><div class="scr art" id="phScr"><span class="lt" id="phTime">9:41</span><span class="ld" id="phDate"></span><span class="lb"><i></i><i></i></span></div></div>
+      </div>
+      <div class="hc">
+        <div class="cta"><a class="btn hot" href="#wallpapers">Browse wallpapers</a><a class="btn lite" href="#tutorials">Watch tutorials</a></div>
+        <ul class="hstats"><li><b id="sW">0</b>wallpapers</li><li><b id="sT">0</b>tutorials</li><li><b id="sF">0</b>free downloads</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="bar"><div class="barin">
+    <input class="search" id="q" type="search" placeholder="Search wallpapers and tutorials" aria-label="Search">
+    <select id="fPrice" class="sel" aria-label="Price"><option value="all">All prices</option><option value="free">Free only</option><option value="paid">Paid only</option></select>
+    <select id="fOri" class="sel" aria-label="Screen"><option value="all">All screens</option><option value="phone">Phone</option><option value="desktop">Desktop</option></select>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  </div></div>
+
+  <section class="band" id="wallpapers"><div class="wrap">
+    <div class="sh"><h2>Wallpapers</h2><span class="count" id="wCount"></span></div>
+    <div class="grid" id="grid"><p class="empty">Loading the collection…</p></div>
+  </div></section>
+
+  <section class="band alt" id="tutorials"><div class="wrap">
+    <div class="sh"><h2>Tutorials</h2><span class="count" id="tCount"></span></div>
+    <div class="tgrid" id="tgrid"></div>
+  </div></section>
+
+  <section class="band" id="purchases"><div class="wrap">
+    <div class="sh"><h2>My purchases</h2></div>
+    <p class="hint">Purchases are remembered on this device. Bought on another phone? Enter your unlock code below.</p>
+    <ul class="buys" id="buys"></ul>
+    <form class="restore" id="restore"><input name="code" placeholder="XXXX-XXXX-XXXX" aria-label="Unlock code" autocomplete="off" maxlength="16"><button class="btn" type="submit">Restore</button></form>
+  </div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <div class="fgrid">
+    <div><h3>How buying works</h3>
+      <ol class="steps">
+        <li><b>Pay</b> by UPI QR, any UPI app, or PayPal if you're outside India.</li>
+        <li><b>Send proof</b>: your transaction ID and unlock code, in one tap.</li>
+        <li><b>Download</b> from My purchases once <span class="sname">the creator</span> confirms, usually within <span id="fHours">a few hours</span>.</li>
+      </ol></div>
+    <div><h3>Contact</h3><ul class="contacts" id="contacts"></ul></div>
+  </div>
+  <p class="hint legal">Wallpapers are for personal use on your own devices. Please don't re-upload or resell them. Payments go straight to <span class="sname">the creator</span>.</p>
+</div></footer>
+
+<div class="ov" id="itemOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Item details"><button type="button" class="x" data-act="close" aria-label="Close">×</button><div id="itemBody"></div></div></div>
+<div class="ov" id="coOv" hidden><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Checkout"><button type="button" class="x" data-act="close" aria-label="Close">×</button><div id="coBody"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="common.js"></script>
+<script>
+{
+let S={...DEF},items=[],loaded=false,co=null;
+const F={q:"",cat:"All",price:"all",ori:"all"};
+const LS="ws-buys-v2";
+let buys=[];
+try{const v=JSON.parse(localStorage.getItem(LS)||"[]");if(Array.isArray(v))buys=v.filter(b=>b&&typeof b.code==="string")}catch{}
+const saveBuys=()=>{try{localStorage.setItem(LS,JSON.stringify(buys))}catch{}};
+
+const walls=()=>items.filter(i=>i.kind==="wall"),tuts=()=>items.filter(i=>i.kind==="video");
+const cats=()=>[...new Set([...S.cats,...items.map(i=>i.cat).filter(c=>typeof c==="string"&&c)])];
+function match(i){if(F.cat!=="All"&&i.cat!==F.cat)return false;const p=num(i.inr);if(F.price==="free"&&p)return false;if(F.price==="paid"&&!p)return false;
+  if(i.kind==="wall"&&F.ori!=="all"&&ori(i)!==F.ori)return false;const q=F.q.trim().toLowerCase();return !q||[i.title,i.cat,i.desc].join(" ").toLowerCase().includes(q)}
+const ownedBuy=id=>buys.find(b=>b.ok&&b.k&&b.id===id);
+const isFree=i=>!num(i.inr);
+
+/* ---------- render ---------- */
+function renderAll(){renderHero();renderChips();renderWalls();renderTuts();renderBuys();renderFoot()}
+function setScr(el,i){const u=i?okPath(i.prev):"";el.style.backgroundImage=u?`url("${u}")`:"";el.classList.toggle("art",!u);if(i)el.dataset.open=i.id;else delete el.dataset.open}
+function renderHero(){document.title=S.name+" · 4K wallpapers";$("#logoName").textContent=S.name;$("#hName").textContent=S.name;$("#hTag").textContent=S.tagline;
+  const w=walls();$("#sW").textContent=w.length;$("#sT").textContent=tuts().length;$("#sF").textContent=items.filter(isFree).length;
+  const f=w.filter(i=>i.feat);
+  setScr($("#phScr"),f.find(i=>ori(i)==="phone")||w.find(i=>ori(i)==="phone"));
+  setScr($("#monScr"),f.find(i=>ori(i)==="desktop")||w.find(i=>ori(i)==="desktop"))}
+function renderChips(){const c=cats();if(F.cat!=="All"&&!c.includes(F.cat))F.cat="All";
+  $("#chips").innerHTML=["All",...c].map(x=>{const n=x==="All"?items.length:items.filter(i=>i.cat===x).length;return `<button type="button" class="chip" data-cat="${esc(x)}" aria-pressed="${x===F.cat}">${esc(x)}<span>${n}</span></button>`}).join("")}
+function priceTag(i){const p=num(i.inr),own=p&&ownedBuy(i.id);return `<span class="price${p&&!own?"":" free"}">${own?"Owned":p?esc(inr(p)):"Free"}</span>`}
+function card(i){const w=+i.w||9,h=+i.h||16;return `<button type="button" class="card" data-open="${esc(i.id)}"><span class="thumb"><img src="${okPath(i.prev)}" alt="${esc(i.title)}" loading="lazy" width="${w}" height="${h}" style="aspect-ratio:${w}/${h}"><span class="tag">${esc(resLabel(i.w,i.h)||"Wallpaper")}</span>${priceTag(i)}</span><span class="meta"><b>${esc(i.title)}</b><span>${esc(i.cat||"")}</span></span></button>`}
+function tcard(i){const t=okPath(i.thumb);return `<button type="button" class="tcard" data-open="${esc(i.id)}"><span class="tth">${t?`<img src="${t}" alt="" loading="lazy">`:""}<span class="play" aria-hidden="true"></span>${i.dur?`<span class="tag dur">${esc(i.dur)}</span>`:""}${priceTag(i)}</span><span class="tmeta"><b>${esc(i.title)}</b><span>${esc(i.desc||i.cat||"")}</span></span></button>`}
+const emptyMsg=(all,what)=>!loaded?"Loading the collection…":all?"Nothing matches these filters.":`New ${what} are coming soon.`;
+function renderWalls(){const all=walls(),l=all.filter(match);$("#wCount").textContent=all.length?(l.length===all.length?`${all.length}`:`${l.length} of ${all.length}`):"";
+  $("#grid").innerHTML=l.map(card).join("")||`<p class="empty">${esc(emptyMsg(all.length,"wallpapers"))}</p>`}
+function renderTuts(){const all=tuts(),l=all.filter(match);$("#tCount").textContent=all.length?(l.length===all.length?`${all.length}`:`${l.length} of ${all.length}`):"";
+  $("#tgrid").innerHTML=l.map(tcard).join("")||`<p class="empty">${esc(emptyMsg(all.length,"tutorials"))}</p>`}
+function renderBuys(){$("#buyCount").textContent=buys.length?`(${buys.length})`:"";
+  $("#buys").innerHTML=buys.length?buys.map(b=>{const i=items.find(x=>x.id===b.id),th=i?okPath(i.kind==="wall"?i.prev:i.thumb):"",title=i?.title||b.title||"Purchase";
+    const act=b.ok?(i?`<button type="button" class="btn sm hot" data-open="${esc(i.id)}">${i.kind==="wall"?"Download":"Watch"}</button>`:`<span class="hint">This item was removed from the store.</span>`)
+      :`<button type="button" class="btn sm" data-resend="${esc(b.code)}">Send proof again</button>`;
+    return `<li class="buy"><span class="bth">${th?`<img src="${th}" alt="">`:""}</span><div><b>${esc(title)}</b><span class="hint">Code ${esc(fmtCode(b.code))}${b.ref?" · "+esc(b.ref):""}</span><br><span class="pill ${b.ok?"ok":""}">${b.ok?"Unlocked":"Waiting for confirmation"}</span></div><div class="bact">${act}</div></li>`}).join("")
+  :`<li class="empty">Wallpapers and tutorials you buy show up here.</li>`}
+function renderFoot(){const c=[];
+  if(S.wa)c.push(`<li><a href="https://wa.me/${esc(S.wa)}" target="_blank" rel="noopener">WhatsApp</a> <span class="hint">+${esc(S.wa)}</span></li>`);
+  if(S.ig)c.push(`<li><a href="https://instagram.com/${esc(S.ig)}" target="_blank" rel="noopener">Instagram</a> <span class="hint">@${esc(S.ig)}</span></li>`);
+  if(S.email)c.push(`<li><a href="mailto:${esc(S.email)}">Email</a> <span class="hint">${esc(S.email)}</span></li>`);
+  $("#contacts").innerHTML=c.join("")||`<li class="hint">Contact details coming soon.</li>`;$("#fHours").textContent=S.hours;$$(".sname").forEach(s=>{s.textContent=S.name})}
+
+/* ---------- item ---------- */
+function openItem(id){const i=items.find(x=>x.id===id);if(!i)return;const p=num(i.inr),u=num(i.usd),isW=i.kind==="wall",th=okPath(i.thumb),own=ownedBuy(i.id),free=isFree(i),has=free||own;
+  let media;
+  if(isW)media=`<img src="${okPath(i.prev)}" alt="${esc(i.title)}">`;
+  else if(free&&okPath(i.file))media=`<video src="${okPath(i.file)}" controls playsinline preload="metadata"${th?` poster="${th}"`:""}></video>`;
+  else media=th?`<img src="${th}" alt="" id="vidSlot">`:`<div class="art" style="width:100%;aspect-ratio:16/9" id="vidSlot"></div>`;
+  const facts=isW?[["Resolution",`${+i.w||"?"} × ${+i.h||"?"}`],["Quality",resLabel(i.w,i.h)],["Best on",ori(i)==="phone"?"Phone":"Desktop and tablet"],["Category",i.cat]]:[["Length",i.dur],["Category",i.cat]];
+  let act;
+  if(!has)act=`<button type="button" class="btn hot" data-buy="${esc(i.id)}">Buy for ${esc(inr(p))}</button>${u&&S.paypal?`<span class="hint">or ${esc(usd(u))} with PayPal</span>`:""}`;
+  else if(isW)act=free?`<a class="btn hot" href="${okPath(i.file)}" download="${esc(fileName(i))}">Download ${esc(resLabel(i.w,i.h))}</a><a class="btn" href="${okPath(i.file)}" target="_blank" rel="noopener">Open full size</a>`
+    :`<button type="button" class="btn hot" data-dl="${esc(i.id)}">Download ${esc(resLabel(i.w,i.h))}</button>`;
+  else if(free)act=okLink(i.link)?`<a class="btn hot" href="${esc(okLink(i.link))}" target="_blank" rel="noopener">Watch tutorial</a>`:`<a class="btn hot" href="${okPath(i.file)}" download="${esc(fileName(i))}">Download video</a>`;
+  else act=i.elink?`<span class="hint" id="linkSlot">Unlocking your link…</span>`:`<button type="button" class="btn hot" data-play="${esc(i.id)}">Watch now</button><button type="button" class="btn" data-dl="${esc(i.id)}">Download video</button>`;
+  $("#itemBody").innerHTML=`<div class="item"><div class="imed${isW?"":" vid"}" id="imed">${media}</div><div class="iinfo"><span class="hint">${isW?"Wallpaper":"Tutorial"}${own?" · You own this":""}</span><h2>${esc(i.title)}</h2><p class="iprice">${p?esc(inr(p)):"Free"}</p>${i.desc?`<p style="margin:0">${esc(i.desc)}</p>`:""}<dl class="facts">${facts.filter(f=>f[1]).map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl><div class="acts">${act}</div>${!has&&isW?`<p class="hint">The preview is smaller and watermarked. You get the clean full-resolution file.</p>`:""}${has&&isW?`<p class="hint">iPhone saves downloads to the Files app. To put it in Photos, open it there, tap Share, then Save Image.</p>`:""}</div></div>`;
+  show("#itemOv");
+  if(own&&!isW&&i.elink)(async()=>{try{const link=okLink(td.decode(await unseal(await rawKey(ub64(own.k)),i.elink)));const s=$("#linkSlot");if(s&&link)s.outerHTML=`<a class="btn hot" href="${esc(link)}" target="_blank" rel="noopener">Watch tutorial</a>`}catch{const s=$("#linkSlot");if(s)s.textContent="Couldn't unlock this link. Contact the creator."}})()}
+async function getPaid(i,btn){const own=ownedBuy(i.id),enc=okPath(i.enc);if(!own||!enc)throw new Error("locked");
+  const t=btn.textContent;btn.disabled=true;btn.textContent="Downloading…";
+  try{const r=await fetch(enc);if(!r.ok)throw new Error("missing");const total=+r.headers.get("content-length")||0,reader=r.body?.getReader();let buf;
+    if(reader){const parts=[];let got=0;for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;btn.textContent=total?`Downloading ${Math.round(got/total*100)}%`:`Downloading ${(got/1048576).toFixed(1)} MB`}
+      buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}else buf=new Uint8Array(await r.arrayBuffer());
+    btn.textContent="Unlocking…";return new Blob([await decFile(ub64(own.k),buf)],{type:MIME[i.ext]||""})}
+  finally{btn.disabled=false;btn.textContent=t}}
+async function doDownload(id,btn){const i=items.find(x=>x.id===id);if(!i)return;
+  try{saveBlob(await getPaid(i,btn),fileName(i));toast("Downloaded")}catch(e){toast(e.message==="missing"?"That file isn't on the site anymore. Contact the creator.":"Couldn't download. Check your connection and try again.")}}
+async function doPlay(id,btn){const i=items.find(x=>x.id===id);if(!i)return;
+  try{const b=await getPaid(i,btn);$("#imed").innerHTML=`<video controls playsinline autoplay src="${URL.createObjectURL(b)}"></video>`}catch{toast("Couldn't load the video. Try again.")}}
+
+/* ---------- checkout ---------- */
+function qrSvg(text){if(typeof window.qrcode!=="function")return "";try{const q=window.qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let p="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+3} ${r+3}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+6} ${n+6}" role="img" aria-label="UPI QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}catch{return ""}}
+function openBuy(id){const i=items.find(x=>x.id===id);if(!i)return;co={i,ref:"WS-"+rnd(4),m:"upi"};renderCo();show("#coOv")}
+function payHtml(){const {i,ref,m}=co,p=num(i.inr),u=num(i.usd),isPP=m==="pp"&&!!(S.paypal&&u);
+  if(isPP)return `<p class="amt">${esc(usd(u))}</p><a class="btn ink full" href="https://paypal.me/${esc(S.paypal)}/${u.toFixed(2)}USD" target="_blank" rel="noopener">Pay with PayPal</a><p class="hint">For buyers outside India. Write ${esc(ref)} in the note so your payment can be matched.</p>`;
+  if(!S.upi&&!S.qr)return `<p class="warn">UPI payments aren't set up yet.</p>`;
+  const upiStr=S.upi?`upi://pay?pa=${S.upi}&pn=${encodeURIComponent(S.payee||S.name)}&am=${p.toFixed(2)}&cu=INR&tn=${encodeURIComponent(ref)}`:"";
+  const own=S.qr?`<img src="${S.qr}" alt="UPI QR code">`:"",auto=upiStr?qrSvg(upiStr):"";
+  const qr=(S.qrMode==="auto"&&auto)?auto:(own||auto);
+  return `${qr?`<div class="qr">${qr}</div>`:""}<p class="amt">${esc(inr(p))}</p>${S.upi?`<div class="copyrow"><span>${esc(S.upi)}</span><button type="button" class="btn sm" data-copy="${esc(S.upi)}">Copy UPI ID</button></div><a class="btn ink full" href="${esc(upiStr)}">Open UPI app</a>`:""}<p class="hint">Scan with GPay, PhonePe, Paytm or any UPI app. On this phone? ${S.upi?"Tap Open UPI app, or screenshot":"Screenshot"} the QR and scan it from your gallery. Pay exactly ${esc(inr(p))} and add ${esc(ref)} as the note if your app asks.</p>`}
+function renderCo(){const {i,ref,m}=co,pp=!!(S.paypal&&num(i.usd)),isPP=m==="pp"&&pp;
+  $("#coBody").innerHTML=`<div class="co"><span class="hint">Order ${esc(ref)}</span><h3>Buy “${esc(i.title)}”</h3>
+  ${pp?`<div class="seg"><button type="button" data-m="upi" aria-pressed="${!isPP}">UPI · India</button><button type="button" data-m="pp" aria-pressed="${isPP}">PayPal · abroad</button></div>`:""}
+  <div class="paybox">${payHtml()}</div>
+  <form id="coForm" class="form"><p class="stepl">After paying</p>
+  <label class="f">${isPP?"PayPal transaction ID":"UPI reference no. / UTR"} <span class="hint">${isPP?"in your PayPal receipt":"the 12-digit number in your payment receipt"}</span><input name="utr" required minlength="6" maxlength="40" autocomplete="off"></label>
+  <label class="f">Your name or Instagram<input name="who" maxlength="60"></label>
+  <button class="btn hot full" type="submit">I've paid, get my unlock code</button></form></div>`}
+function submitCo(f){const E=f.elements,utr=E.utr.value.trim();if(utr.length<6){toast("Enter the transaction ID from your payment receipt.");return}
+  const {i,ref,m}=co,isPP=m==="pp"&&S.paypal&&num(i.usd),code=rnd(12);
+  const b={code,id:i.id,title:i.title,ref,at:Date.now(),msg:`Hi! I bought "${i.title}" from ${S.name}.\nItem ID: ${i.id}\nPaid: ${isPP?usd(num(i.usd))+" by PayPal":inr(num(i.inr))+" by UPI"} (order ${ref})\nUTR / Txn ID: ${utr}\nName: ${E.who.value.trim()||"-"}\nUnlock code: ${fmtCode(code)}`};
+  buys.unshift(b);saveBuys();renderBuys();renderProof(b)}
+function renderProof(b){const msg=b.msg||`Hi! Please unlock my purchase.\nUnlock code: ${fmtCode(b.code)}`;
+  const wa=S.wa?`https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}`:"",ig=S.ig?`https://ig.me/m/${S.ig}`:"";
+  $("#coBody").innerHTML=`<div class="co">${b.ref?`<span class="hint">Order ${esc(b.ref)}</span>`:""}<h3>Send your proof</h3>
+  <p style="margin:0">Send this message to ${esc(S.name)} so they can match your payment. “${esc(b.title)}” unlocks in My purchases once it's confirmed, usually within ${esc(S.hours)}.</p>
+  <div class="code"><span>Your unlock code</span><b>${esc(fmtCode(b.code))}</b><span class="hint">Keep it. It restores your purchase on any device.</span></div>
+  <pre class="msg">${esc(msg)}</pre>
+  <div class="acts col">${wa?`<a class="btn hot full" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a>`:""}${ig?`<a class="btn ink full" href="${esc(ig)}" target="_blank" rel="noopener" data-copy="${esc(msg)}">Copy and open Instagram DM</a>`:""}
+  <button type="button" class="btn full" data-copy="${esc(msg)}">Copy message</button>${S.email?`<a class="btn full" href="mailto:${esc(S.email)}?subject=${encodeURIComponent("Payment "+(b.ref||""))}&body=${encodeURIComponent(msg)}">Send by email</a>`:""}${!wa&&!ig&&!S.email?`<p class="hint">Copy the message and send it to ${esc(S.name)} wherever you follow them.</p>`:""}
+  <a class="btn full" href="#purchases" data-act="close">Go to My purchases</a></div></div>`}
+function resend(code){const b=buys.find(x=>x.code===code);if(b){renderProof(b);show("#coOv")}}
+function restore(f){const c=normCode(f.elements.code.value);if(c.length!==12){toast("An unlock code has 12 letters and numbers.");return}
+  if(buys.some(b=>b.code===c)){toast("That purchase is already here.");return}
+  buys.unshift({code:c,id:"",title:"Restored purchase",at:Date.now()});saveBuys();renderBuys();f.reset();checkAll();toast("Checking your code…")}
+
+/* ---------- unlock checks: approved codes appear at data/u/<hash>.json ---------- */
+let checking=false;
+async function check(b){try{b.hid=b.hid||await hashId(b.code);const r=await fetch(`data/u/${b.hid}.json`,{cache:"no-store"});if(!r.ok)return false;
+  const d=JSON.parse(td.decode(await unseal(await codeKey(b.code),await r.json())));if(typeof d.k!=="string"||typeof d.i!=="string")return false;
+  Object.assign(b,{ok:true,k:d.k,id:d.i,title:d.t||b.title});return true}catch{return false}}
+async function checkAll(){if(checking)return;checking=true;let any=false;for(const b of buys.filter(b=>!b.ok).slice(0,20))if(await check(b)){any=true;toast(`“${b.title}” is unlocked`)}
+  checking=false;if(any){saveBuys();renderAll()}}
+
+/* ---------- overlays & events ---------- */
+function show(sel){const o=$(sel);o.hidden=false;document.body.style.overflow="hidden";o.querySelector(".x")?.focus()}
+function hide(){$$(".ov").forEach(o=>{o.hidden=true});document.body.style.overflow="";const v=$("#imed video");if(v)v.pause()}
+document.addEventListener("click",e=>{if(e.target.classList?.contains("ov")){hide();return}
+  const t=e.target.closest("[data-open],[data-buy],[data-dl],[data-play],[data-cat],[data-copy],[data-act],[data-m],[data-resend]");if(!t)return;const d=t.dataset;
+  if(d.copy!==undefined){copyText(d.copy);if(t.tagName!=="A")return}
+  if(d.open){hide();openItem(d.open)}else if(d.buy){hide();openBuy(d.buy)}else if(d.dl)doDownload(d.dl,t);else if(d.play)doPlay(d.play,t);
+  else if(d.cat!==undefined){F.cat=d.cat;renderChips();renderWalls();renderTuts()}else if(d.m){co.m=d.m;renderCo()}
+  else if(d.resend)resend(d.resend);else if(d.act==="close")hide()});
+document.addEventListener("submit",e=>{const f=e.target,h={coForm:submitCo,restore}[f.id];if(h){e.preventDefault();h(f)}});
+$("#q").addEventListener("input",e=>{F.q=e.target.value;renderWalls();renderTuts()});
+$("#fPrice").addEventListener("change",e=>{F.price=e.target.value;renderWalls();renderTuts()});
+$("#fOri").addEventListener("change",e=>{F.ori=e.target.value;renderWalls()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAll()});
+setInterval(()=>{if(!document.hidden&&buys.some(b=>!b.ok))checkAll()},30000);
+
+/* ---------- start ---------- */
+const now=new Date();$("#phTime").textContent=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M$/i,"");$("#phDate").textContent=now.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"});
+renderAll();
+(async()=>{try{const r=await fetch("data/catalog.json",{cache:"no-store"});if(r.ok){const c=await r.json();S=cleanSettings(c.settings);items=cleanItems(c.items)}}catch{}
+  loaded=true;renderAll();checkAll();
+  const id=location.hash.slice(1);if(items.some(i=>i.id===id))openItem(id)})();
+/* QR library for the amount-filled QR, with a second CDN as backup */
+const loadJs=(u,next)=>{const s=document.createElement("script");s.src=u;s.async=true;s.onload=()=>{const pb=$("#coBody .paybox");if(pb&&co&&!$("#coOv").hidden)pb.innerHTML=payHtml()};if(next)s.onerror=next;document.head.appendChild(s)};
+loadJs("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js",()=>loadJs("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"));
+}
+</script>
+</body>
+</html>
